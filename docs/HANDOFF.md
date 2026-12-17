@@ -13,8 +13,8 @@ This document is the current product and engineering handoff. **Read it fully
 before making the next change.** Together with the source zip it must always be
 enough to start a fresh chat and continue the work.
 
-- **Last released plugin version: v1.7** (see "Current implementation" and `CHANGELOG.md`).
-- **Next target: v1.8**: the open items under "Open items" (tests, plus the points to confirm).
+- **Last released plugin version: v1.8** (see "Current implementation" and `CHANGELOG.md`).
+- **Next target: v1.9**: the open items under "Open items" (tests, plus the points to confirm).
 
 ## GENERAL project notes (workflow rules, MUST follow)
 
@@ -72,7 +72,18 @@ Dependencies: peer `lightweight-charts ^5.0.0`, `fancy-canvas ~2.1.0`,
 dev `@tradingview/lwc-toolkit` (`Delegate`, `PluginBase`, inlined into `dist` by the build).
 Open point: confirm that the published toolkit version exposes the `delegate` sub-path (see the audit).
 
-## Current implementation (v1.7)
+## Current implementation (v1.8)
+
+### v1.8 changes (supersede the `icon*` names in older sections below)
+
+- `icon*` options renamed to `rightLabel*`, without aliases (decided by the user).
+- New `rightLabelSVGIcons` plus `...Offset`, `...Gap` (between icons, default 4), `...PaddingH`, `...PaddingV`. Layout from the pane edge leftwards:
+  icons, then text. Each offset is the space right of its own element; `rightLabelOffset` defaults to 4 with icons
+  and 20 without. Icons share `rightLabelSize` (height), `rightLabelPosition` and `rightLabelBackground`.
+- No separate icon colour / background options: `currentColor` resolves to `rightLabelColor`, fixed SVG colours win.
+- `parseSvgIcon` validates on `addLine` / `updateLine` and adds namespace, `viewBox` and intrinsic size; images are
+  cached by colour and markup and request a repaint on load.
+- Open: a wide right label overlaps the order / holding box (anchored at 5rem).
 
 `InteractivePriceLines` is a series primitive attached with:
 
@@ -100,8 +111,8 @@ Public methods:
 - `updateLine(id, patch)` patches `price`, `colorPriceLine`, `colorInfoBoxBorder`, `fontColor`, `fontSize`,
   `fontWeightLabel`, `fontWeightValues`, `infoBoxLineWidth`, `infoBoxPaddingH`, `infoBoxPaddingV`,
   `priceLineWidth`, `lineDash`, `backgroundColor`
-  (`''` = back to the plugin / chart background), `icon`, `iconFontWeight`, `iconColor`, `iconBackground`, `iconPaddingH`, `iconPaddingV`,
-  `iconPosition`, `iconSize`, `iconOffset`, `showOrderValue`, `showHoldingValueColor`,
+  (`''` = back to the plugin / chart background), `rightLabel`, `rightLabelSVGIcons`, `rightLabelSVGIconsOffset`, `rightLabelSVGIconsGap`, `rightLabelSVGIconsPaddingH`, `rightLabelSVGIconsPaddingV`, `rightLabelFontWeight`, `rightLabelColor`, `rightLabelBackground`, `rightLabelPaddingH`, `rightLabelPaddingV`,
+  `rightLabelPosition`, `rightLabelSize`, `rightLabelOffset`, `showOrderValue`, `showHoldingValueColor`,
   `quantity`, `label`, `actions`, `confirmed`, `extraData` (replaced as a whole). `lineType` is immutable (not in the patch type; a
   runtime `lineType` key throws). Throws on unknown id; an invalid value throws **before** anything is changed.
 - `removeLine(id)`, `lines()`.
@@ -120,7 +131,7 @@ Types: `InteractivePriceLineAction = 'cancel' | 'confirm'`,
 `InteractivePriceLineField = 'quantity' | 'label'`,
 `InteractivePriceLineType = 'alert' | 'order' | 'holding' | 'temporary'`,
 `InteractivePriceLineFontWeight = number | 'normal' | 'bold' | 'bolder' | 'lighter'`,
-`InteractivePriceLineOptions { id, price, lineType?='order', colorPriceLine?, colorInfoBoxBorder?, fontColor?, fontSize?=12, fontWeightLabel?='normal', fontWeightValues?='normal', infoBoxLineWidth?=1, infoBoxPaddingH?=8, infoBoxPaddingV?=5, priceLineWidth?=1, lineDash?, backgroundColor?, icon?='', iconFontWeight?='normal', iconColor?, iconBackground?, iconPaddingH?=0, iconPaddingV?=0, iconPosition?='middle', iconSize?=20, iconOffset?=20, showOrderValue?=false, showHoldingValueColor?=false, quantity?, label?, actions?, confirmed?=false, extraData? }`,
+`InteractivePriceLineOptions { id, price, lineType?='order', colorPriceLine?, colorInfoBoxBorder?, fontColor?, fontSize?=12, fontWeightLabel?='normal', fontWeightValues?='normal', infoBoxLineWidth?=1, infoBoxPaddingH?=8, infoBoxPaddingV?=5, priceLineWidth?=1, lineDash?, backgroundColor?, rightLabel?='', rightLabelSVGIcons?, rightLabelSVGIconsOffset?=20, rightLabelSVGIconsGap?=4, rightLabelSVGIconsPaddingH?=0, rightLabelSVGIconsPaddingV?=0, rightLabelFontWeight?='normal', rightLabelColor?, rightLabelBackground?, rightLabelPaddingH?=0, rightLabelPaddingV?=0, rightLabelPosition?='middle', rightLabelSize?=20, rightLabelOffset?=20, showOrderValue?=false, showHoldingValueColor?=false, quantity?, label?, actions?, confirmed?=false, extraData? }`,
 `InteractivePriceLineDragStart { line }`,
 `InteractivePriceLineExtraData { holdingAmount?, holdingAbsGain?, holdingRelGain? }` (`string | number`, drawn as passed),
 `InteractivePriceLinesOptions { backgroundColor?, fontFamily?, borderRadius? }`.
@@ -158,7 +169,7 @@ vertical pixel ratio; `lineType` and `price` are validated.
 - **`lineType: 'temporary'`**: a dash-dot line by default, no box, no controls, no end dot,
   not hit-testable, no hover, no drag, no context-menu payload, never reported in
   events. Created with `addLine`, moved with `updateLine({ price })`, removed with
-  `removeLine`: host only. Styling (`colorPriceLine`, `priceLineWidth`, `icon*`) applies;
+  `removeLine`: host only. Styling (`colorPriceLine`, `priceLineWidth`, `rightLabel*`) applies;
   it keeps the native axis label with its price.
 - **`showOrderValue`** (orders only): `% = (line price - last price) / |last price| * 100`,
   2 decimals, German format, explicit `+` for gains, e.g. `Stop Loss -2,23 %`,

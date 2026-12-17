@@ -37,7 +37,7 @@ import { PluginBase } from '@tradingview/lwc-toolkit/plugin-base';
 
 export type InteractivePriceLineAction = 'cancel' | 'confirm';
 export type InteractivePriceLineField = 'quantity' | 'label';
-export type InteractivePriceLineIconPosition = 'middle' | 'above' | 'below';
+export type InteractivePriceLineRightLabelPosition = 'middle' | 'above' | 'below';
 /**
  * Immutable after `addLine`.
  * - `order`: draggable, `grip | quantity | label` box, outside `✕` / `✓` buttons.
@@ -72,7 +72,7 @@ export interface InteractivePriceLineExtraData {
 
 /**
  * Input used to create a line. `id` belongs to the host application's domain.
- * Options are grouped: identity, content, behaviour, price line, info box, text, icon.
+ * Options are grouped: identity, content, behaviour, price line, info box, text, right label.
  */
 export interface InteractivePriceLineOptions {
 	// --- Identity and position ---
@@ -103,7 +103,7 @@ export interface InteractivePriceLineOptions {
 	showHoldingValueColor?: boolean;
 
 	// --- Price line ---
-	/** Price-line, button and icon colour. Opaque string, never parsed. Defaults to `#F23645`. */
+	/** Price-line, button and right-label colour. Opaque string, never parsed. Defaults to `#F23645`. */
 	colorPriceLine?: string;
 	/** Width of the price line in CSS px. Default 1. */
 	priceLineWidth?: number;
@@ -111,7 +111,7 @@ export interface InteractivePriceLineOptions {
 	lineDash?: string;
 
 	// --- Info box (label & data box) and buttons ---
-	/** Fill of the label & data box, the buttons and the icon backdrop. Default: the plugin / chart background. */
+	/** Fill of the label & data box, the buttons and the right-label backdrops. Default: the plugin / chart background. */
 	backgroundColor?: string;
 	/** Info-box border and separator colour. Defaults to `colorPriceLine`. */
 	colorInfoBoxBorder?: string;
@@ -132,25 +132,44 @@ export interface InteractivePriceLineOptions {
 	/** Font weight of the data: quantity, order value (`-2,23 %`) and the holding values. Default `'normal'`. */
 	fontWeightValues?: InteractivePriceLineFontWeight;
 
-	// --- Icon ---
-	/** An emoji or character drawn on the right side of the price line. Default: none. */
-	icon?: string;
-	/** Position relative to the price line; `above`/`below` overlap its outer stroke edge by half the line width. Default `middle`. */
-	iconPosition?: InteractivePriceLineIconPosition;
-	/** Icon size in CSS px. Default 20. */
-	iconSize?: number;
-	/** Gap between the right edge of the pane (price axis) and the icon backdrop, in CSS px. Default 20. */
-	iconOffset?: number;
-	/** Horizontal padding around the icon backdrop, in CSS px. Default 0. */
-	iconPaddingH?: number;
-	/** Vertical padding around the icon backdrop, in CSS px. Default 0. */
-	iconPaddingV?: number;
-	/** Icon text colour. Defaults to `colorPriceLine`. */
-	iconColor?: string;
-	/** Fill behind the icon; defaults to the line's background or chart background. */
-	iconBackground?: string;
-	/** Font weight of a text icon. Uses the same values as `fontWeightValues`. Default `'normal'`. */
-	iconFontWeight?: InteractivePriceLineFontWeight;
+	// --- Right label ---
+	/** Text drawn on the right side of the price line, e.g. `Live` or `⏲`. Default: none. */
+	rightLabel?: string;
+	/**
+	 * Position of the right label and SVG icons relative to the price line; `above`/`below` overlap its outer
+	 * stroke edge by half the line width. Default `middle`.
+	 */
+	rightLabelPosition?: InteractivePriceLineRightLabelPosition;
+	/** Text size and SVG icon height in CSS px. Default 20. */
+	rightLabelSize?: number;
+	/**
+	 * Free space to the right of the text backdrop, in CSS px: the gap to the SVG icons if there are any (default 4),
+	 * else to the right edge of the pane (default 20).
+	 */
+	rightLabelOffset?: number;
+	/** Horizontal padding around the text, in CSS px. Default 0. */
+	rightLabelPaddingH?: number;
+	/** Vertical padding around the text, in CSS px. Default 0. */
+	rightLabelPaddingV?: number;
+	/** Text colour, also used for `currentColor` in SVG icons. Defaults to `colorPriceLine`. */
+	rightLabelColor?: string;
+	/** Fill behind the text and the SVG icons; defaults to the line's background or chart background. */
+	rightLabelBackground?: string;
+	/** Font weight of the text. Uses the same values as `fontWeightValues`. Default `'normal'`. */
+	rightLabelFontWeight?: InteractivePriceLineFontWeight;
+	/**
+	 * One SVG document or several, as markup strings, drawn left to right after `rightLabel`. Each needs a
+	 * `viewBox` or a `width` and `height`. `''` or `[]` removes them. Default: none.
+	 */
+	rightLabelSVGIcons?: string | readonly string[];
+	/** Gap between the right edge of the pane and the SVG icon backdrop, in CSS px. Default 20. */
+	rightLabelSVGIconsOffset?: number;
+	/** Gap between neighbouring SVG icons, in CSS px. Default 4. */
+	rightLabelSVGIconsGap?: number;
+	/** Horizontal padding around the group of SVG icons, in CSS px. Default 0. */
+	rightLabelSVGIconsPaddingH?: number;
+	/** Vertical padding around the group of SVG icons, in CSS px. Default 0. */
+	rightLabelSVGIconsPaddingV?: number;
 }
 
 /** A rectangle in viewport coordinates, for positioning a host-owned editor. */
@@ -199,16 +218,22 @@ export interface InteractivePriceLine {
 	fontWeightLabel: InteractivePriceLineFontWeight;
 	fontWeightValues: InteractivePriceLineFontWeight;
 
-	// --- Icon ---
-	icon: string;
-	iconPosition: InteractivePriceLineIconPosition;
-	iconSize: number;
-	iconOffset: number;
-	iconPaddingH: number;
-	iconPaddingV: number;
-	iconColor: string;
-	iconBackground: string | undefined;
-	iconFontWeight: InteractivePriceLineFontWeight;
+	// --- Right label ---
+	rightLabel: string;
+	rightLabelPosition: InteractivePriceLineRightLabelPosition;
+	rightLabelSize: number;
+	/** Resolved: the explicit value, else 4 with SVG icons and 20 without. */
+	rightLabelOffset: number;
+	rightLabelPaddingH: number;
+	rightLabelPaddingV: number;
+	rightLabelColor: string;
+	rightLabelBackground: string | undefined;
+	rightLabelFontWeight: InteractivePriceLineFontWeight;
+	rightLabelSVGIcons: readonly string[];
+	rightLabelSVGIconsOffset: number;
+	rightLabelSVGIconsGap: number;
+	rightLabelSVGIconsPaddingH: number;
+	rightLabelSVGIconsPaddingV: number;
 }
 
 export interface InteractivePriceLineEditRequest {
@@ -244,15 +269,17 @@ export interface InteractivePriceLineContextMenuEvent {
 type HitArea = 'grip' | 'quantity' | 'label' | 'line' | InteractivePriceLineAction;
 
 interface Rect { left: number; top: number; width: number; height: number; }
-interface StoredLine extends Omit<InteractivePriceLine, 'fontColor'> {
+interface StoredLine extends Omit<InteractivePriceLine, 'fontColor' | 'rightLabelOffset'> {
 	priceLine: IPriceLine;
 	/** `colorPriceLine` as passed by the host (undefined → default colour, and text does not inherit it). */
 	colorPriceLineOption: string | undefined;
 	/** `colorInfoBoxBorder` as passed by the host; undefined means it follows `colorPriceLine`. */
 	colorInfoBoxBorderOption: string | undefined;
 	fontColorOption: string | undefined;
-	/** `iconColor` as passed by the host; undefined means it follows `colorPriceLine`. */
-	iconColorOption: string | undefined;
+	/** `rightLabelColor` as passed by the host; undefined means it follows `colorPriceLine`. */
+	rightLabelColorOption: string | undefined;
+	/** `rightLabelOffset` as passed by the host; undefined means the default, which depends on the SVG icons. */
+	rightLabelOffsetOption: number | undefined;
 }
 
 interface Metrics {
@@ -263,6 +290,10 @@ interface Metrics {
 	background: string;
 	/** Last price of the series, `null` if there is none. Reference of `showOrderValue`. */
 	currentPrice: number | null;
+	/** Width divided by height of an SVG icon. */
+	svgAspect: (markup: string) => number;
+	/** Image of an SVG icon, with `color` as its `currentColor`. It may still be loading. */
+	svgImage: (markup: string, color: string) => HTMLImageElement;
 }
 
 /** A piece of text with its own weight. A segment is drawn as consecutive runs, centred as a group. */
@@ -283,15 +314,20 @@ interface InfoBox {
 	/** Draw the grip dots. */
 	dots: boolean;
 }
-interface IconLayout { glyph: Rect; background: Rect; }
+interface TextLabelLayout { text: Rect; background: Rect; }
+interface SvgIconsLayout { icons: { markup: string; rect: Rect }[]; background: Rect; }
+/** A parsed and normalised SVG icon. */
+interface SvgIcon { root: Element; aspect: number; }
 interface LineLayout {
 	y: number;
 	band: Rect;
 	info: InfoBox | null;
 	cancel: Rect | null;
 	confirm: Rect | null;
-	/** Icon glyph and its padded backdrop, right-aligned at `iconOffset`. */
-	icon: IconLayout | null;
+	/** Right-label text and its padded backdrop, left of the SVG icons. */
+	rightLabel: TextLabelLayout | null;
+	/** SVG icons and their shared backdrop, right-aligned at `rightLabelSVGIconsOffset`. */
+	svgIcons: SvgIconsLayout | null;
 	/** Orders: row spanning all (also currently hidden) controls and the info box, so hover survives the gaps. */
 	region: Rect | null;
 }
@@ -345,8 +381,15 @@ const DEFAULT_INFO_BOX_PADDING_H = 8;
 const DEFAULT_INFO_BOX_PADDING_V = (BASE_ROW_HEIGHT - BASE_FONT_SIZE) / 2;
 const DEFAULT_LINE_WIDTH = 1;
 const DEFAULT_RADIUS = 6;
-const DEFAULT_ICON_SIZE = 20;
-const DEFAULT_ICON_OFFSET = 20;
+const DEFAULT_RIGHT_LABEL_SIZE = 20;
+/** Gap to the pane's right edge of whatever is outermost: the SVG icons, else the text. */
+const DEFAULT_RIGHT_LABEL_OFFSET = 20;
+/** Default gap between the text backdrop and the SVG icon backdrop. */
+const DEFAULT_RIGHT_LABEL_ICONS_GAP = 4;
+/** Default gap between neighbouring SVG icons; overridden per line by `rightLabelSVGIconsGap`. */
+const DEFAULT_SVG_ICON_GAP = 4;
+/** Intrinsic height given to SVG images; the canvas scales them to the drawn size. */
+const SVG_RASTER_HEIGHT = 128;
 const DEFAULT_LINE_DASH: Record<InteractivePriceLineType, readonly number[]> = {
 	order: [10, 4, 2, 4],
 	alert: [6, 4],
@@ -390,9 +433,9 @@ function checkFontSize(fontSize: number): number {
 	return fontSize;
 }
 
-function checkIconPosition(position: InteractivePriceLineIconPosition): InteractivePriceLineIconPosition {
+function checkRightLabelPosition(position: InteractivePriceLineRightLabelPosition): InteractivePriceLineRightLabelPosition {
 	if (position !== 'middle' && position !== 'above' && position !== 'below') {
-		throw new Error('InteractivePriceLines: `iconPosition` must be `middle`, `above` or `below`');
+		throw new Error('InteractivePriceLines: `rightLabelPosition` must be `middle`, `above` or `below`');
 	}
 	return position;
 }
@@ -442,6 +485,39 @@ function checkFontWeight(name: string, weight: InteractivePriceLineFontWeight): 
 	const valid = typeof weight === 'number' ? Number.isFinite(weight) && weight >= 1 && weight <= 1000 : FONT_WEIGHT_KEYWORDS.includes(weight);
 	if (!valid) throw new Error(`InteractivePriceLines: \`${name}\` must be normal, bold, bolder, lighter or a number from 1 to 1000`);
 	return weight;
+}
+
+/**
+ * Parses one SVG icon and prepares it for use as a canvas image, which is stricter than inline HTML: it needs
+ * the SVG namespace and an intrinsic size.
+ */
+function parseSvgIcon(markup: string): SvgIcon {
+	const fail = (reason: string): Error => new Error(`InteractivePriceLines: \`rightLabelSVGIcons\` ${reason}`);
+	const source = markup.trim().replace(/<svg(?:\s(?:"[^"]*"|'[^']*'|[^'">])*)?\/?>/, tag => {
+		let namespaces = '';
+		if (!/\sxmlns\s*=/.test(tag)) namespaces += ' xmlns="http://www.w3.org/2000/svg"';
+		if (!/\sxmlns:xlink\s*=/.test(tag) && markup.includes('xlink:')) namespaces += ' xmlns:xlink="http://www.w3.org/1999/xlink"';
+		return `<svg${namespaces}${tag.slice(4)}`;
+	});
+	const document = new DOMParser().parseFromString(source, 'image/svg+xml');
+	const root = document.documentElement;
+	if (root.localName !== 'svg' || document.getElementsByTagName('parsererror').length > 0) throw fail('must contain well-formed SVG markup');
+
+	const length = (name: string): number => {
+		const match = /^\s*(\d*\.?\d+)\s*(?:px)?\s*$/.exec(root.getAttribute(name) ?? '');
+		return match === null ? 0 : Number(match[1]);
+	};
+	const viewBox = (root.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+	const hasViewBox = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0;
+	const width = hasViewBox ? viewBox[2] : length('width');
+	const height = hasViewBox ? viewBox[3] : length('height');
+	if (!(width > 0 && height > 0)) throw fail('needs a `viewBox`, or a `width` and `height`, on every SVG');
+	// Without a `viewBox` the content would not scale with the icon.
+	if (!hasViewBox) root.setAttribute('viewBox', `0 0 ${width} ${height}`);
+	const aspect = width / height;
+	root.setAttribute('width', String(SVG_RASTER_HEIGHT * aspect));
+	root.setAttribute('height', String(SVG_RASTER_HEIGHT));
+	return { root, aspect };
 }
 
 /** Deep copy of an options value. `chart.options()` hands out live objects that `applyOptions` mutates in place. */
@@ -500,27 +576,42 @@ function gainTextColor(value: string | number): string | undefined {
  */
 function layoutLine(line: InteractivePriceLine, y: number, paneWidth: number, metrics: Metrics, hovered: boolean, minimumOrderValueWidth = 0): LineLayout {
 	const layout = layoutBody(line, y, paneWidth, metrics, hovered, minimumOrderValueWidth);
-	if (line.icon === '') return layout;
-	const glyphWidth = Math.max(line.iconSize, Math.ceil(metrics.measure(line.icon, line.iconSize, line.iconFontWeight)));
-	const backgroundWidth = glyphWidth + line.iconPaddingH * 2;
-	const backgroundHeight = line.iconSize + line.iconPaddingV * 2;
-	const backgroundLeft = paneWidth - line.iconOffset - backgroundWidth;
+	const size = line.rightLabelSize;
 	const halfLineWidth = line.priceLineWidth / 2;
-	const backgroundTop = line.iconPosition === 'above' ? y + halfLineWidth - backgroundHeight
-		: line.iconPosition === 'below' ? y - halfLineWidth
-			: y - backgroundHeight / 2;
-	return {
-		...layout,
-		icon: {
-			background: { left: backgroundLeft, top: backgroundTop, width: backgroundWidth, height: backgroundHeight },
-			glyph: {
-				left: backgroundLeft + line.iconPaddingH,
-				top: backgroundTop + line.iconPaddingV,
-				width: glyphWidth,
-				height: line.iconSize,
-			},
-		},
-	};
+	const backdrop = (right: number, width: number, height: number): Rect => ({
+		left: right - width,
+		top: line.rightLabelPosition === 'above' ? y + halfLineWidth - height
+			: line.rightLabelPosition === 'below' ? y - halfLineWidth
+				: y - height / 2,
+		width,
+		height,
+	});
+	// Placed from the pane edge leftwards: the SVG icons first, then the text.
+	let right = paneWidth;
+	let svgIcons: SvgIconsLayout | null = null;
+	if (line.rightLabelSVGIcons.length > 0) {
+		const widths = line.rightLabelSVGIcons.map(markup => size * metrics.svgAspect(markup));
+		const contentWidth = widths.reduce((sum, width) => sum + width, 0) + line.rightLabelSVGIconsGap * (widths.length - 1);
+		const background = backdrop(right - line.rightLabelSVGIconsOffset, contentWidth + line.rightLabelSVGIconsPaddingH * 2, size + line.rightLabelSVGIconsPaddingV * 2);
+		let left = background.left + line.rightLabelSVGIconsPaddingH;
+		const icons = line.rightLabelSVGIcons.map((markup, index) => {
+			const rect = { left, top: background.top + line.rightLabelSVGIconsPaddingV, width: widths[index], height: size };
+			left += widths[index] + line.rightLabelSVGIconsGap;
+			return { markup, rect };
+		});
+		svgIcons = { icons, background };
+		right = background.left;
+	}
+	let rightLabel: TextLabelLayout | null = null;
+	if (line.rightLabel !== '') {
+		const textWidth = Math.max(size, Math.ceil(metrics.measure(line.rightLabel, size, line.rightLabelFontWeight)));
+		const background = backdrop(right - line.rightLabelOffset, textWidth + line.rightLabelPaddingH * 2, size + line.rightLabelPaddingV * 2);
+		rightLabel = {
+			background,
+			text: { left: background.left + line.rightLabelPaddingH, top: background.top + line.rightLabelPaddingV, width: textWidth, height: size },
+		};
+	}
+	return { ...layout, rightLabel, svgIcons };
 }
 
 function layoutBody(line: InteractivePriceLine, y: number, paneWidth: number, metrics: Metrics, hovered: boolean, minimumOrderValueWidth: number): LineLayout {
@@ -533,7 +624,7 @@ function layoutBody(line: InteractivePriceLine, y: number, paneWidth: number, me
 
 	if (line.lineType === 'alert') {
 		// border | pad label pad | separator | ✕ | border, centred in the pane. Needs `cancel` for the ✕ segment.
-		if (!hovered) return { y, band, info: null, cancel: null, confirm: null, icon: null, region: null };
+		if (!hovered) return { y, band, info: null, cancel: null, confirm: null, rightLabel: null, svgIcons: null, region: null };
 		const hasCancel = line.actions.includes('cancel');
 		const labelRuns: Run[] = [{ text: line.label, weight: line.fontWeightLabel }];
 		const labelWidth = segmentWidth(labelRuns, line.fontSize, MIN_LABEL_WIDTH, metrics, line.infoBoxPaddingH);
@@ -546,10 +637,10 @@ function layoutBody(line: InteractivePriceLine, y: number, paneWidth: number, me
 			rect: segment(left, width, infoBoxHeight), grip, quantity: null, label: null, dots: false,
 			texts: [{ runs: labelRuns, rect: grip }], separators: hasCancel ? [left + labelWidth] : [],
 		};
-		return { y, band, info, cancel, confirm: null, icon: null, region: null };
+		return { y, band, info, cancel, confirm: null, rightLabel: null, svgIcons: null, region: null };
 	}
 
-	if (line.lineType === 'temporary') return { y, band, info: null, cancel: null, confirm: null, icon: null, region: null };
+	if (line.lineType === 'temporary') return { y, band, info: null, cancel: null, confirm: null, rightLabel: null, svgIcons: null, region: null };
 
 	if (line.lineType === 'holding') {
 		// `Owned: amount | abs gain | rel gain`: the amount shares the first segment with the label; absent / empty values are skipped.
@@ -577,7 +668,7 @@ function layoutBody(line: InteractivePriceLine, y: number, paneWidth: number, me
 			cursor += widths[index];
 			return { runs, rect: segmentRect };
 		});
-		return { y, band, info: { rect, grip: null, quantity: null, label: null, dots: false, texts: placed, separators }, cancel: null, confirm: null, icon: null, region: null };
+		return { y, band, info: { rect, grip: null, quantity: null, label: null, dots: false, texts: placed, separators }, cancel: null, confirm: null, rightLabel: null, svgIcons: null, region: null };
 	}
 
 	// grip | pad quantity pad | separator | pad label pad | separator | pad value pad | border.
@@ -627,7 +718,7 @@ function layoutBody(line: InteractivePriceLine, y: number, paneWidth: number, me
 	const regionTop = Math.min(y - rowHeight / 2, y - infoBoxHeight / 2);
 	const regionBottom = Math.max(y + rowHeight / 2, y + infoBoxHeight / 2);
 	return {
-		y, band, info, cancel, confirm, icon: null,
+		y, band, info, cancel, confirm, rightLabel: null, svgIcons: null,
 		region: { left: cursor, top: regionTop, width: infoLeft + infoWidth - cursor, height: regionBottom - regionTop },
 	};
 }
@@ -794,12 +885,25 @@ class LinesRenderer implements IPrimitivePaneRenderer {
 					if (line.lineType !== 'alert') disk(layout.cancel, line.colorPriceLine, fill);
 					plain('✕', layout.cancel, line.colorPriceLine, line.fontSize);
 				}
-				if (layout.icon !== null) {
-					// The backdrop keeps the line from running through the glyph.
-					const backdrop = snap(layout.icon.background);
-					ctx.fillStyle = line.iconBackground ?? fill;
+				const fillBackdrop = (rect: Rect): void => {
+					// The backdrop keeps the line from running through the content.
+					const backdrop = snap(rect);
+					ctx.fillStyle = line.rightLabelBackground ?? fill;
 					ctx.fillRect(backdrop.x, backdrop.y, backdrop.width, backdrop.height);
-					text([{ text: line.icon, weight: line.iconFontWeight }], layout.icon.glyph, line.iconColor, line.iconSize);
+				};
+				if (layout.rightLabel !== null) {
+					fillBackdrop(layout.rightLabel.background);
+					text([{ text: line.rightLabel, weight: line.rightLabelFontWeight }], layout.rightLabel.text, line.rightLabelColor, line.rightLabelSize);
+				}
+				if (layout.svgIcons !== null) {
+					fillBackdrop(layout.svgIcons.background);
+					for (const { markup, rect } of layout.svgIcons.icons) {
+						const image = metrics.svgImage(markup, line.rightLabelColor);
+						// Not loaded yet: the image requests a repaint when it is.
+						if (!image.complete || image.naturalWidth === 0) continue;
+						const target = snap(rect);
+						ctx.drawImage(image, target.x, target.y, target.width, target.height);
+					}
 				}
 			}
 			ctx.restore();
@@ -832,6 +936,9 @@ export class InteractivePriceLines extends PluginBase {
 	private _gesture: Gesture | null = null;
 	private _hoveredId: string | null = null;
 	private _measureContext: CanvasRenderingContext2D | null = null;
+	/** Parsed SVG icons by markup, and their images by colour and markup. */
+	private readonly _svgIcons = new Map<string, SvgIcon>();
+	private readonly _svgImages = new Map<string, HTMLImageElement>();
 
 	/** `container` is the chart container and supplies pointer capture for drag gestures. */
 	public constructor(private readonly _container: HTMLElement, private readonly _options: InteractivePriceLinesOptions = {}) { super(); }
@@ -858,7 +965,7 @@ export class InteractivePriceLines extends PluginBase {
 		this._container.removeEventListener('pointerleave', this._onPointerLeave, true);
 		this._container.removeEventListener('contextmenu', this._onContextMenu, true);
 		for (const line of this._lines.values()) this.series.removePriceLine(line.priceLine);
-		this._lines.clear(); this._hoveredId = null; this._attached = false;
+		this._lines.clear(); this._svgIcons.clear(); this._svgImages.clear(); this._hoveredId = null; this._attached = false;
 		super.detached();
 	}
 
@@ -915,17 +1022,22 @@ export class InteractivePriceLines extends PluginBase {
 			fontSize,
 			fontWeightLabel: checkFontWeight('fontWeightLabel', options.fontWeightLabel ?? DEFAULT_FONT_WEIGHT),
 			fontWeightValues: checkFontWeight('fontWeightValues', options.fontWeightValues ?? DEFAULT_FONT_WEIGHT),
-			// Icon
-			icon: options.icon ?? '',
-			iconPosition: checkIconPosition(options.iconPosition ?? 'middle'),
-			iconSize: checkNumber('iconSize', options.iconSize ?? DEFAULT_ICON_SIZE, false),
-			iconOffset: checkNumber('iconOffset', options.iconOffset ?? DEFAULT_ICON_OFFSET, true),
-			iconPaddingH: checkNumber('iconPaddingH', options.iconPaddingH ?? 0, true),
-			iconPaddingV: checkNumber('iconPaddingV', options.iconPaddingV ?? 0, true),
-			iconColor: options.iconColor ?? colorPriceLine,
-			iconColorOption: options.iconColor,
-			iconBackground: options.iconBackground === '' ? undefined : options.iconBackground,
-			iconFontWeight: checkFontWeight('iconFontWeight', options.iconFontWeight ?? DEFAULT_FONT_WEIGHT),
+			// Right label
+			rightLabel: options.rightLabel ?? '',
+			rightLabelPosition: checkRightLabelPosition(options.rightLabelPosition ?? 'middle'),
+			rightLabelSize: checkNumber('rightLabelSize', options.rightLabelSize ?? DEFAULT_RIGHT_LABEL_SIZE, false),
+			rightLabelOffsetOption: options.rightLabelOffset === undefined ? undefined : checkNumber('rightLabelOffset', options.rightLabelOffset, true),
+			rightLabelPaddingH: checkNumber('rightLabelPaddingH', options.rightLabelPaddingH ?? 0, true),
+			rightLabelPaddingV: checkNumber('rightLabelPaddingV', options.rightLabelPaddingV ?? 0, true),
+			rightLabelColor: options.rightLabelColor ?? colorPriceLine,
+			rightLabelColorOption: options.rightLabelColor,
+			rightLabelBackground: options.rightLabelBackground === '' ? undefined : options.rightLabelBackground,
+			rightLabelFontWeight: checkFontWeight('rightLabelFontWeight', options.rightLabelFontWeight ?? DEFAULT_FONT_WEIGHT),
+			rightLabelSVGIcons: this._svgIconList(options.rightLabelSVGIcons ?? []),
+			rightLabelSVGIconsOffset: checkNumber('rightLabelSVGIconsOffset', options.rightLabelSVGIconsOffset ?? DEFAULT_RIGHT_LABEL_OFFSET, true),
+			rightLabelSVGIconsGap: checkNumber('rightLabelSVGIconsGap', options.rightLabelSVGIconsGap ?? DEFAULT_SVG_ICON_GAP, true),
+			rightLabelSVGIconsPaddingH: checkNumber('rightLabelSVGIconsPaddingH', options.rightLabelSVGIconsPaddingH ?? 0, true),
+			rightLabelSVGIconsPaddingV: checkNumber('rightLabelSVGIconsPaddingV', options.rightLabelSVGIconsPaddingV ?? 0, true),
 			// Native price line: the canvas draws the line itself (so controls can mask it); the native line only provides the axis label.
 			priceLine: series.createPriceLine({ id: `${ID_PREFIX}:${options.id}`, price: options.price, color: colorPriceLine, lineWidth: 1, lineVisible: false, axisLabelVisible: true }),
 		};
@@ -953,12 +1065,17 @@ export class InteractivePriceLines extends PluginBase {
 		if (patch.fontSize !== undefined) checkFontSize(patch.fontSize);
 		if (patch.fontWeightLabel !== undefined) checkFontWeight('fontWeightLabel', patch.fontWeightLabel);
 		if (patch.fontWeightValues !== undefined) checkFontWeight('fontWeightValues', patch.fontWeightValues);
-		if (patch.iconPosition !== undefined) checkIconPosition(patch.iconPosition);
-		if (patch.iconSize !== undefined) checkNumber('iconSize', patch.iconSize, false);
-		if (patch.iconOffset !== undefined) checkNumber('iconOffset', patch.iconOffset, true);
-		if (patch.iconPaddingH !== undefined) checkNumber('iconPaddingH', patch.iconPaddingH, true);
-		if (patch.iconPaddingV !== undefined) checkNumber('iconPaddingV', patch.iconPaddingV, true);
-		if (patch.iconFontWeight !== undefined) checkFontWeight('iconFontWeight', patch.iconFontWeight);
+		if (patch.rightLabelPosition !== undefined) checkRightLabelPosition(patch.rightLabelPosition);
+		if (patch.rightLabelSize !== undefined) checkNumber('rightLabelSize', patch.rightLabelSize, false);
+		if (patch.rightLabelOffset !== undefined) checkNumber('rightLabelOffset', patch.rightLabelOffset, true);
+		if (patch.rightLabelPaddingH !== undefined) checkNumber('rightLabelPaddingH', patch.rightLabelPaddingH, true);
+		if (patch.rightLabelPaddingV !== undefined) checkNumber('rightLabelPaddingV', patch.rightLabelPaddingV, true);
+		if (patch.rightLabelFontWeight !== undefined) checkFontWeight('rightLabelFontWeight', patch.rightLabelFontWeight);
+		if (patch.rightLabelSVGIconsOffset !== undefined) checkNumber('rightLabelSVGIconsOffset', patch.rightLabelSVGIconsOffset, true);
+		if (patch.rightLabelSVGIconsGap !== undefined) checkNumber('rightLabelSVGIconsGap', patch.rightLabelSVGIconsGap, true);
+		if (patch.rightLabelSVGIconsPaddingH !== undefined) checkNumber('rightLabelSVGIconsPaddingH', patch.rightLabelSVGIconsPaddingH, true);
+		if (patch.rightLabelSVGIconsPaddingV !== undefined) checkNumber('rightLabelSVGIconsPaddingV', patch.rightLabelSVGIconsPaddingV, true);
+		const svgIcons = patch.rightLabelSVGIcons === undefined ? undefined : this._svgIconList(patch.rightLabelSVGIcons);
 
 		// Identity and position
 		if (patch.price !== undefined) { line.price = patch.price; line.priceLine.applyOptions({ price: patch.price }); }
@@ -977,7 +1094,7 @@ export class InteractivePriceLines extends PluginBase {
 			line.colorPriceLineOption = patch.colorPriceLine;
 			line.priceLine.applyOptions({ color: patch.colorPriceLine });
 			if (line.colorInfoBoxBorderOption === undefined) line.colorInfoBoxBorder = patch.colorPriceLine;
-			if (line.iconColorOption === undefined) line.iconColor = patch.colorPriceLine;
+			if (line.rightLabelColorOption === undefined) line.rightLabelColor = patch.colorPriceLine;
 		}
 		if (patch.priceLineWidth !== undefined) line.priceLineWidth = patch.priceLineWidth;
 		if ('lineDash' in patch) line.lineDash = patch.lineDash;
@@ -995,16 +1112,21 @@ export class InteractivePriceLines extends PluginBase {
 		if (patch.fontSize !== undefined) line.fontSize = patch.fontSize;
 		if (patch.fontWeightLabel !== undefined) line.fontWeightLabel = patch.fontWeightLabel;
 		if (patch.fontWeightValues !== undefined) line.fontWeightValues = patch.fontWeightValues;
-		// Icon
-		if (patch.icon !== undefined) line.icon = patch.icon;
-		if (patch.iconPosition !== undefined) line.iconPosition = patch.iconPosition;
-		if (patch.iconSize !== undefined) line.iconSize = patch.iconSize;
-		if (patch.iconOffset !== undefined) line.iconOffset = patch.iconOffset;
-		if (patch.iconPaddingH !== undefined) line.iconPaddingH = patch.iconPaddingH;
-		if (patch.iconPaddingV !== undefined) line.iconPaddingV = patch.iconPaddingV;
-		if (patch.iconColor !== undefined) { line.iconColor = patch.iconColor; line.iconColorOption = patch.iconColor; }
-		if (patch.iconBackground !== undefined) line.iconBackground = patch.iconBackground === '' ? undefined : patch.iconBackground;
-		if (patch.iconFontWeight !== undefined) line.iconFontWeight = patch.iconFontWeight;
+		// Right label
+		if (patch.rightLabel !== undefined) line.rightLabel = patch.rightLabel;
+		if (patch.rightLabelPosition !== undefined) line.rightLabelPosition = patch.rightLabelPosition;
+		if (patch.rightLabelSize !== undefined) line.rightLabelSize = patch.rightLabelSize;
+		if (patch.rightLabelOffset !== undefined) line.rightLabelOffsetOption = patch.rightLabelOffset;
+		if (patch.rightLabelPaddingH !== undefined) line.rightLabelPaddingH = patch.rightLabelPaddingH;
+		if (patch.rightLabelPaddingV !== undefined) line.rightLabelPaddingV = patch.rightLabelPaddingV;
+		if (patch.rightLabelColor !== undefined) { line.rightLabelColor = patch.rightLabelColor; line.rightLabelColorOption = patch.rightLabelColor; }
+		if (patch.rightLabelBackground !== undefined) line.rightLabelBackground = patch.rightLabelBackground === '' ? undefined : patch.rightLabelBackground;
+		if (patch.rightLabelFontWeight !== undefined) line.rightLabelFontWeight = patch.rightLabelFontWeight;
+		if (svgIcons !== undefined) line.rightLabelSVGIcons = svgIcons;
+		if (patch.rightLabelSVGIconsOffset !== undefined) line.rightLabelSVGIconsOffset = patch.rightLabelSVGIconsOffset;
+		if (patch.rightLabelSVGIconsGap !== undefined) line.rightLabelSVGIconsGap = patch.rightLabelSVGIconsGap;
+		if (patch.rightLabelSVGIconsPaddingH !== undefined) line.rightLabelSVGIconsPaddingH = patch.rightLabelSVGIconsPaddingH;
+		if (patch.rightLabelSVGIconsPaddingV !== undefined) line.rightLabelSVGIconsPaddingV = patch.rightLabelSVGIconsPaddingV;
 		this.requestUpdate();
 		return this._publicLine(line);
 	}
@@ -1146,6 +1268,38 @@ export class InteractivePriceLines extends PluginBase {
 		return line.id === this._hoveredId || line.id === this._gesture?.line.id;
 	}
 
+	/** `rightLabelSVGIcons` as a list without empty entries. Parses every icon, so an invalid one throws here. */
+	private _svgIconList(value: string | readonly string[]): readonly string[] {
+		const list = (typeof value === 'string' ? [value] : [...value]).filter(markup => markup.trim() !== '');
+		for (const markup of list) this._svgIcon(markup);
+		return list;
+	}
+
+	private _svgIcon(markup: string): SvgIcon {
+		let icon = this._svgIcons.get(markup);
+		if (icon === undefined) {
+			icon = parseSvgIcon(markup);
+			this._svgIcons.set(markup, icon);
+		}
+		return icon;
+	}
+
+	/** SVG loaded as an image runs no scripts and fetches no external resources. */
+	private _svgImage(markup: string, color: string): HTMLImageElement {
+		const key = `${color}\n${markup}`;
+		let image = this._svgImages.get(key);
+		if (image === undefined) {
+			const root = this._svgIcon(markup).root.cloneNode(true) as Element;
+			// Resolves `currentColor`; a `color` set by the SVG itself wins.
+			if (!root.hasAttribute('color')) root.setAttribute('color', color);
+			image = new Image();
+			image.onload = () => { if (this._attached) this.requestUpdate(); };
+			image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(root))}`;
+			this._svgImages.set(key, image);
+		}
+		return image;
+	}
+
 	private _metrics(): Metrics {
 		const font = this._options.fontFamily ?? DEFAULT_FONT;
 		if (this._measureContext === null) this._measureContext = document.createElement('canvas').getContext('2d');
@@ -1162,6 +1316,8 @@ export class InteractivePriceLines extends PluginBase {
 			background: this._options.backgroundColor ?? this._chartBackground(),
 			// Only looked up when some line actually shows an order value.
 			currentPrice: [...this._lines.values()].some(line => line.showOrderValue) ? this._currentPrice() : null,
+			svgAspect: markup => this._svgIcon(markup).aspect,
+			svgImage: (markup, color) => this._svgImage(markup, color),
 		};
 	}
 
@@ -1297,16 +1453,21 @@ export class InteractivePriceLines extends PluginBase {
 			fontSize: line.fontSize,
 			fontWeightLabel: line.fontWeightLabel,
 			fontWeightValues: line.fontWeightValues,
-			// Icon
-			icon: line.icon,
-			iconPosition: line.iconPosition,
-			iconSize: line.iconSize,
-			iconOffset: line.iconOffset,
-			iconPaddingH: line.iconPaddingH,
-			iconPaddingV: line.iconPaddingV,
-			iconColor: line.iconColor,
-			iconBackground: line.iconBackground,
-			iconFontWeight: line.iconFontWeight,
+			// Right label
+			rightLabel: line.rightLabel,
+			rightLabelPosition: line.rightLabelPosition,
+			rightLabelSize: line.rightLabelSize,
+			rightLabelOffset: line.rightLabelOffsetOption ?? (line.rightLabelSVGIcons.length > 0 ? DEFAULT_RIGHT_LABEL_ICONS_GAP : DEFAULT_RIGHT_LABEL_OFFSET),
+			rightLabelPaddingH: line.rightLabelPaddingH,
+			rightLabelPaddingV: line.rightLabelPaddingV,
+			rightLabelColor: line.rightLabelColor,
+			rightLabelBackground: line.rightLabelBackground,
+			rightLabelFontWeight: line.rightLabelFontWeight,
+			rightLabelSVGIcons: [...line.rightLabelSVGIcons],
+			rightLabelSVGIconsOffset: line.rightLabelSVGIconsOffset,
+			rightLabelSVGIconsGap: line.rightLabelSVGIconsGap,
+			rightLabelSVGIconsPaddingH: line.rightLabelSVGIconsPaddingH,
+			rightLabelSVGIconsPaddingV: line.rightLabelSVGIconsPaddingV,
 		};
 	}
 }

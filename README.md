@@ -15,7 +15,7 @@ popups, context menus and business actions (cancel, confirm, submit) stay with y
 - Four line types: `order`, `alert`, `holding` and `temporary`.
 - Drag a line (or its grip) to change its price; a click on a segment or button raises an event instead.
 - Optional distance to the last price on orders (`showOrderValue`), gain colouring on holdings.
-- Per-line styling: colours, fonts and weights, line width and dash pattern, padding, background, icon.
+- Per-line styling: colours, fonts and weights, line width and dash pattern, padding, background, right-hand text and SVG icons.
 - A right-click event that carries the clicked price and line, so the host can open its own menu.
 - Crisp rendering at any device pixel ratio.
 
@@ -163,7 +163,7 @@ All lengths are CSS px. Colours are opaque strings handed to the canvas as they 
 
 | Option | Type | Default | Description |
 | ------ | ---- | ------- | ----------- |
-| `colorPriceLine` | `string` | `#F23645` | Line, grip, button and icon colour. |
+| `colorPriceLine` | `string` | `#F23645` | Line, grip, button and right-label colour. |
 | `priceLineWidth` | `number` | `1` | Must be greater than 0. |
 | `lineDash` | `string` | per line type | Dash lengths separated by spaces or commas, e.g. `'10 4 2 4'`. `''` draws a solid line; `undefined` restores the default. |
 
@@ -171,7 +171,7 @@ All lengths are CSS px. Colours are opaque strings handed to the canvas as they 
 
 | Option | Type | Default | Description |
 | ------ | ---- | ------- | ----------- |
-| `backgroundColor` | `string` | plugin / chart background | Fill of the box, buttons and icon backdrop. `''` restores the default. |
+| `backgroundColor` | `string` | plugin / chart background | Fill of the box, buttons and right-label backdrops. `''` restores the default. |
 | `colorInfoBoxBorder` | `string` | `colorPriceLine` | Border and separator colour. |
 | `infoBoxLineWidth` | `number` | `1` | Border and separator width. `0` removes the border. The `✕` / `✓` buttons keep 1 px. |
 | `infoBoxPaddingH` | `number` | `8` | Space between text and segment edges. |
@@ -186,18 +186,38 @@ All lengths are CSS px. Colours are opaque strings handed to the canvas as they 
 | `fontWeightLabel` | `number \| 'normal' \| 'bold' \| 'bolder' \| 'lighter'` | `'normal'` | Label weight. Numbers must be 1 to 1000. |
 | `fontWeightValues` | same | `'normal'` | Quantity, order value and holding values. |
 
-**Icon**
+**Right label**
+
+Text and SVG icons at the right end of the line, in this order: `rightLabel`, then `rightLabelSVGIcons`. Not interactive.
 
 | Option | Type | Default | Description |
 | ------ | ---- | ------- | ----------- |
-| `icon` | `string` | none | An emoji or character drawn right of the line. |
-| `iconPosition` | `'middle' \| 'above' \| 'below'` | `'middle'` | Relative to the line. |
-| `iconSize` | `number` | `20` | Must be greater than 0. |
-| `iconOffset` | `number` | `20` | Gap to the right edge of the pane. |
-| `iconPaddingH`, `iconPaddingV` | `number` | `0` | Padding around the icon backdrop. |
-| `iconColor` | `string` | `colorPriceLine` | |
-| `iconBackground` | `string` | line background | Fill behind the icon. `''` restores the default. |
-| `iconFontWeight` | same as `fontWeightValues` | `'normal'` | |
+| `rightLabel` | `string` | none | Any text, e.g. `'Live'` or `'⏲'`. |
+| `rightLabelSVGIcons` | `string \| string[]` | none | SVG markup, one or several. `''` or `[]` removes them. |
+| `rightLabelPosition` | `'middle' \| 'above' \| 'below'` | `'middle'` | Relative to the line. Applies to text and icons. |
+| `rightLabelSize` | `number` | `20` | Text size and icon height. Must be greater than 0. |
+| `rightLabelOffset` | `number` | `4` with icons, else `20` | Space right of the text: up to the icons, else to the pane edge. |
+| `rightLabelSVGIconsOffset` | `number` | `20` | Gap between the icons and the pane edge. |
+| `rightLabelSVGIconsGap` | `number` | `4` | Gap between neighbouring icons. |
+| `rightLabelPaddingH`, `rightLabelPaddingV` | `number` | `0` | Padding around the text backdrop. |
+| `rightLabelSVGIconsPaddingH`, `rightLabelSVGIconsPaddingV` | `number` | `0` | Padding around the icon group's backdrop. |
+| `rightLabelColor` | `string` | `colorPriceLine` | Text colour and `currentColor` of the icons. |
+| `rightLabelBackground` | `string` | line background | Fill behind text and icons. `''` restores the default. |
+| `rightLabelFontWeight` | same as `fontWeightValues` | `'normal'` | |
+
+```js
+lines.updateLine('buy-limit', {
+  rightLabel: 'Live',
+  rightLabelSize: 12,
+  rightLabelSVGIcons: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>',
+});
+```
+
+Each SVG needs a `viewBox`, or a `width` and `height`; its width follows from the aspect ratio. Colours set inside the
+SVG are kept. The icons are drawn as images from `data:` URLs, so a Content Security Policy must allow `img-src data:`.
+Page CSS does not reach into them, and they cannot load external files.
+
+A wide right label is drawn over the order or holding box, which stays 5 rem from the pane edge.
 
 Invalid values throw an `Error` whose message starts with `InteractivePriceLines:`. `updateLine` validates the
 whole patch first, so a rejected patch changes nothing.

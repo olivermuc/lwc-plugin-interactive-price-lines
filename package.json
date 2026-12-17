@@ -1,6 +1,6 @@
 {
 	"name": "lwc-plugin-interactive-price-lines",
-	"version": "1.7.0",
+	"version": "1.8.0",
 	"description": "Draggable, annotated price lines (orders, alerts, holdings) with host-owned editing and actions, for Lightweight Charts™.",
 	"author": "Oliver Seidel",
 	"license": "Apache-2.0",

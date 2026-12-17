@@ -29,14 +29,20 @@ const FONT_COLOR = token('--text-primary');
 // Host responsibility: holding values are display strings, formatted (and kept current) by the host.
 const HOLDING_EXTRA = { holdingAmount: '123', holdingAbsGain: '+123,12', holdingRelGain: '+13,12 %' };
 
+// Right-label SVG icons: `currentColor` follows `rightLabelColor`, fixed colours stay as they are.
+const ICONS = {
+	bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+	warning: '<svg viewBox="0 0 24 24"><path fill="#f0be3c" d="M12 2 1 21h22z"/><path stroke="#040506" stroke-width="2" d="M12 9v5m0 3v1"/></svg>',
+};
+
 // Shared styling: semi-bold label, regular values (quantity, order value, holding values).
 const STYLE = { fontColor: FONT_COLOR, fontWeightLabel: 600, fontWeightValues: 'normal' } as const;
 
 export const DEMO_LINES: InteractivePriceLineOptions[] = [
-	{ id: 'alert', price: 102.5, colorPriceLine: DEMO_COLORS.alert, ...STYLE, label: 'Alert', quantity: '', actions: ['cancel'], lineType: 'alert', icon: '🔔' },
+	{ id: 'alert', price: 102.5, colorPriceLine: DEMO_COLORS.alert, ...STYLE, label: 'Alert', quantity: '', actions: ['cancel'], lineType: 'alert', rightLabel: '⏲' },
 	{ id: 'buy-limit', price: 96.5, colorPriceLine: DEMO_COLORS.buy, ...STYLE, label: 'Buy Limit', quantity: '4', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: false, showOrderValue: true },
 	{ id: 'buy-stop', price: 105, colorPriceLine: DEMO_COLORS.buy, ...STYLE, label: 'Buy Stop', quantity: '4', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: true, showOrderValue: true, priceLineWidth: 2, infoBoxLineWidth: 2 },
-	{ id: 'sell-stop-loss', price: 94, colorPriceLine: DEMO_COLORS.sell, ...STYLE, label: 'Stop Loss', quantity: '4', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: true, showOrderValue: true, icon: '⛔' },
+	{ id: 'sell-stop-loss', price: 94, colorPriceLine: DEMO_COLORS.sell, ...STYLE, label: 'Stop Loss', quantity: '4', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: true, showOrderValue: true, rightLabel: 'Live', rightLabelSize: 12, rightLabelFontWeight: 600, rightLabelSVGIcons: [ICONS.bell, ICONS.warning] },
 	{ id: 'sell-trailing-stop', price: 91.5, colorPriceLine: DEMO_COLORS.trailing, ...STYLE, label: 'Trailing Stop', quantity: '', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: false },
 	{ id: 'sell-limit', price: 108, colorPriceLine: DEMO_COLORS.sellLimit, ...STYLE, label: 'Sell Limit', quantity: '4', actions: ['cancel', 'confirm'], lineType: 'order', confirmed: true, showOrderValue: true, backgroundColor: token('--bg-2') },
 	{ id: 'holding', price: 97.8, colorPriceLine: DEMO_COLORS.holding, ...STYLE, label: 'Owned', extraData: HOLDING_EXTRA, lineType: 'holding' },
@@ -119,7 +125,7 @@ lines.contextMenuRequested().subscribe(({ price, line, clientX, clientY }) => {
 		// A `temporary` line is a controls-free placeholder, set and unset by the host only.
 		menuItem(`Set temporary line at ${price.toFixed(2)}`, () => {
 			if (lines.lines().some(existing => existing.id === TEMPORARY_ID)) lines.updateLine(TEMPORARY_ID, { price });
-			else lines.addLine({ id: TEMPORARY_ID, price, lineType: 'temporary', colorPriceLine: DEMO_COLORS.holding, icon: '◆', iconSize: 12, priceLineWidth: 1 });
+			else lines.addLine({ id: TEMPORARY_ID, price, lineType: 'temporary', colorPriceLine: DEMO_COLORS.holding, rightLabel: '◆', rightLabelSize: 12, priceLineWidth: 1 });
 		});
 		if (lines.lines().some(existing => existing.id === TEMPORARY_ID)) menuItem('Remove temporary line', () => lines.removeLine(TEMPORARY_ID));
 		menuItem(`Add alert at ${price.toFixed(2)}`, () => lines.addLine({

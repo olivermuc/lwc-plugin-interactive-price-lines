@@ -1,0 +1,2 @@
+v1.8
+v1.8: Rename icon options to rightLabel (breaking) and add rightLabelSVGIcons with offset and padding options

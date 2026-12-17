@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Release `vX.Y` of the project notes is published as `X.Y.0`.
 
+## Unreleased
+
+### Added
+
+- `rightLabelSVGIconsGap`: gap between neighbouring SVG icons (default 4, previously the fixed constant `SVG_ICON_GAP`).
+
+## 1.8.0
+
+### Changed
+
+- **Breaking:** every `icon*` option is renamed to `rightLabel*` (`icon` → `rightLabel`), and the type
+  `InteractivePriceLineIconPosition` to `InteractivePriceLineRightLabelPosition`. There are no aliases.
+
+### Added
+
+- `rightLabelSVGIcons` (one SVG string or several), drawn after `rightLabel`, with `rightLabelSVGIconsOffset`,
+  `rightLabelSVGIconsPaddingH` and `rightLabelSVGIconsPaddingV`. `currentColor` follows `rightLabelColor`.
+
 ## 1.7.0
 
 ### Added
